@@ -1,11 +1,8 @@
 # ECE-102 — Interactive PCB Signal Transmission Laboratory
 
+**Version 7 · December 16, 2026**
 
 An interactive, browser-based educational simulator comparing **single-ended** and **differential** signaling on printed circuit boards (PCBs). Explore how trace geometry, dielectric materials, propagation delay, noise, and differential-pair length mismatch affect high-speed digital signals.
-
-<img width="890" alt="image" src="https://github.com/user-attachments/assets/a1fbf5d4-0169-4f5b-8be0-a20a6ffb8d24" />
-
-Link to live app: https://realityexpander.github.io/ECE-102-Interactive-PCB-Signal-Transmission-Laboratory/
 
 ## Features
 
@@ -20,18 +17,19 @@ Link to live app: https://realityexpander.github.io/ECE-102-Interactive-PCB-Sign
 - Fixed or automatic matched source and receiver terminations; signed reflection coefficients and even/odd mode delay difference.
 - Lossless repeated voltage-wave reflections, animated backward waves and scope mismatch distortion.
 - Approximate geometry-dependent coupled-line behavior, including crosstalk between independently driven traces.
-- Adjustable common-mode noise, unequal noise pickup, differential-pair skew, and edge rise time.
+- Six live noise types, repeatable seed, adjustable frequency and bandwidth, noise correlation, imbalance and optional geometry-dependent pickup.
+- Live RMS noise, peak-to-peak noise, SNR, pair noise rejection and measured correlation.
+- Single-ended and differential digital eye diagrams, selectable in place of the PCB animation.
+- Differential-pair skew and adjustable edge rise time.
 - Pause/resume, reset, quick noise toggle, and animation-speed controls.
 - High-contrast dark interface with saturated blue and yellow traces for improved color accessibility.
 - Responsive layout and collapsible **Equations, model & experiments** reference, including the supplied outer-layer and inner-layer impedance diagram. The image is embedded in the HTML so the application remains self-contained.
 - Self-contained HTML, CSS, and JavaScript; no dependencies, server, installation, or internet connection required for simulation.
-- **Version 7 · December 17, 2026**
-- Conversation: https://chatgpt.com/s/t_6b2431d6a0108191897ae84ae17a588a
 
 ## Getting started
 
 1. Download or clone this repository.
-2. Open `index_v6.html` (or `index.html` if renamed for deployment) in a modern web browser.
+2. Open `index_v7.html` (or `index.html` if renamed for deployment) in a modern web browser.
 3. Adjust the sliders and observe the cross-sections, measurements, and oscilloscope waveforms in real time.
 
 ```bash
@@ -41,7 +39,7 @@ cd ECE-102-Interactive-PCB-Signal-Transmission-Laboratory
 
 ### GitHub Pages deployment
 
-Rename or copy `index_v6.html` to `index.html` in the repository root. In GitHub, open **Settings → Pages**, select **Deploy from a branch**, and choose `main` and `/ (root)`.
+Rename or copy `index_v7.html` to `index.html` in the repository root. In GitHub, open **Settings → Pages**, select **Deploy from a branch**, and choose `main` and `/ (root)`.
 
 The expected project URL after GitHub Pages is enabled is:
 
@@ -97,7 +95,7 @@ All inputs are centered at 0.5 V. Source and load resistances are referenced to 
 | Dielectric constant εr | 2.0–8.0 | 4.2 | Affects impedance and propagation velocity. |
 | Trace length | 10–500 mm | 150 mm | Determines one-way propagation delay. |
 | Rise time | 50–1,500 ps | 200 ps | Controls transition duration, subject to model limits. |
-| Common noise | 0–500 mV | 0 mV | Adds sinusoidal noise to the received signals. |
+| Noise scale | 0–500 mV | 0 mV | Sets nominal receiver noise amplitude (not a guaranteed peak or RMS). |
 | Noise imbalance | 0–100% | 0% | Reduces noise pickup on V− relative to V+. |
 | Extra V− length | 0–100 mm | 0 mm | Introduces differential-pair timing skew. |
 | Animation speed | 0.2–4.0× | 1.0× | Changes visual playback speed, not physical signal velocity. |
@@ -115,6 +113,71 @@ Click **Terminations** above the scopes to adjust the live sliders in a non-moda
 
 The fixed differential network is a **split termination**: two equal resistors to the 0.5 V bias reference, with the displayed total being their sum. For the even/common mode each leg sees half that total. Auto matched uses separate ideal even- and odd-mode matching networks, not a single physical resistor. The termination panel displays source and load reflection coefficients for all three modes, and the compact strip shows signed SE/differential load coefficients and even-minus-odd delay. White marks in the PCB animation travel backward and represent the magnitude and sign (above/below the trace) of the reflected voltage; colored sections represent forward voltage.
 
+## Noise generator (v7)
+
+Click **Noise generator** above the oscilloscopes. The non-modal settings panel leaves the desktop scopes visible and updates them while sliders are dragged. The existing **Add noise / Remove noise** button toggles noise without forgetting its settings; the first activation uses 250 mV if the scale is zero. The main-panel noise and imbalance sliders are synchronized with the generator.
+
+| Setting | Range / options | Default |
+| --- | --- | --- |
+| Noise enabled | On / Off | Off |
+| Noise type | Sine, White, Pink, Impulse, Switching, Mixed | Sine |
+| Noise amplitude (nominal scale) | 0–500 mV | 0 mV; first enable 250 mV |
+| Noise frequency | 10–2,000 MHz | 300 MHz |
+| Noise bandwidth (approximate shaping) | 50–4,000 MHz | 1,000 MHz |
+| Correlation setting | 0–100% | 100% |
+| V− pickup imbalance | 0–100% | 0% |
+| Geometry-dependent pickup | On / Off | Off |
+| Source distance | 0.1–10 mm | 1 mm |
+| Source lateral position | −5 to +5 mm | 0 mm |
+| Seed | Integer 0–4,294,967,295; Randomize button | 12345 |
+
+### Waveforms and bandwidth
+
+| Type | Model |
+| --- | --- |
+| Sine | Periodic interference; frequency slider sets its frequency. |
+| White | Seeded, uniformly distributed random lattice samples with smooth interpolation. Bandwidth sets the lattice rate; it is approximately low-pass shaped, not mathematically ideal white noise. |
+| Pink | Seven equal-weight octaves of smoothed random noise, approximating a 1/f power spectrum over a limited range. |
+| Impulse | Seeded intermittent pulses with decaying ringing. Frequency controls candidate-event rate; bandwidth controls rise, decay and ringing rates. |
+| Switching | Alternating periodic pulse transients. Frequency sets repetition and bandwidth shapes pulse widths. |
+| Mixed | Weighted combination of sine, white, impulse and switching components. |
+
+Amplitude is a nominal voltage scale, not a calibrated equal-RMS setting across waveforms. Noise is generated from simulation time (ns), stream and seed; holding time and settings fixed reproduces the samples regardless of redraws. The seed primarily changes random components (a common sine does not need a seed). Noise frequency is independent of signal frequency. Bandwidth is a shaping parameter, not a receiver filter or exact cutoff.
+
+### Spatial pickup and correlation
+
+With geometry disabled, the single-ended and positive-leg noise use the same underlying disturbance. The negative leg mixes this disturbance with a second stream:
+
+$$N_+=A g_+ n_0(t),\qquad N_-=A g_-\left[\rho n_0(t)+\sqrt{1-\rho^2}n_1(t)\right]$$
+
+Here $A$ is the nominal noise scale, $g_+$ and $g_-$ are pickup gains, and $\rho$ is the mixing coefficient. For geometry off, $g_+=1$ and $g_-=1-k$ where $k$ is the V− imbalance fraction. Identical pickup ($\rho=1$, equal gains) cancels exactly in differential subtraction, including random noise. A correlation setting of zero means separate streams (quadrature tones in sine mode). Periodic or sparse waveforms and finite measurement windows can produce measured correlation different from the mixing setting.
+
+With geometry enabled, the center-to-center spacing is $s_c=W+S$. The two trace centers have lateral positions $x_+=-s_c/2$ and $x_-=s_c/2$; the single-ended trace is at zero. For source lateral position $x_s$ and distance $d$:
+
+$$g(x)=\frac{d}{\sqrt{d^2+(x-x_s)^2}},\qquad \rho=\rho_{setting}\exp\left[-\frac12(s_c/d)^2\right]$$
+
+The negative leg gain also includes the imbalance factor. This is an illustrative normalized gain and spatial-correlation model, **not** a physical antenna or near-field calculation. Wider gaps usually lower modeled correlation, but can also lower absolute pickup; residual RMS need not increase monotonically with spacing. The source-distance slider changes the spatial similarity and relative pickup, not absolute radiated field strength.
+
+### Live measurements
+
+Measurements use 768–4,096 samples across the current oscilloscope time window. They are recomputed live, including while paused and changing parameters.
+
+| Readout | Definition |
+| --- | --- |
+| RMS noise: SE / diff | Standard deviation of injected SE noise and of $N_+-N_-$. |
+| Noise p-p | Maximum minus minimum observed noise over the sampled window. |
+| SNR: SE / diff | $20\log_{10}(\sigma_{clean\ RX}/\sigma_{noise})$, using received AC signal without noise but with the same terminations, coupling and skew. |
+| Pair noise rejection | $20\log_{10}(\sqrt{(\sigma_+^2+\sigma_-^2)/2}/\sigma_{diff})$. Positive means reduction; negative means subtraction increased noise. This is not receiver amplifier CMRR. |
+| Pickup correlation | Sampled Pearson correlation between positive and negative leg noise. |
+
+`∞` indicates nonzero reference with effectively zero measured noise; `—` indicates undefined/no reference. These metrics isolate injected noise rather than counting deterministic reflections or skew as noise. A finite sample window and capped sampling resolution affect the readings, especially for low-frequency or high-bandwidth signals.
+
+### Digital eye diagrams
+
+Click **Eye diagrams** in the bottom panel to replace the PCB animation with side-by-side SE and differential eyes. The three main scopes remain visible. **PCB view** switches back to the traveling waves. Each eye overlays 64 historical two-unit-interval segments at nominal receiver timing. Random Digital uses one bit per UI; Square uses half a cycle per UI. Choose either digital waveform; the differential eye additionally requires a linked pair. Sine and triangle inputs do not produce digital eyes. Each eye uses its own automatic voltage scale; the SE eye displays voltage relative to the 0.5 V bias.
+
+A clean, open eye indicates greater timing and amplitude margin in this model. Noise thickens the traces; reflections and skew can reduce eye opening. This display has no clock recovery, mask test, BER estimate, threshold analysis, or channel compliance certification. Square wave eyes show only alternating transitions, whereas Random Digital gives more representative data patterns.
+
 ## Suggested experiments
 
 ### 1. Reference-plane distance and impedance
@@ -127,11 +190,11 @@ Decrease **Pair gap S** to strengthen coupling and lower differential impedance.
 
 ### 3. Common-mode noise cancellation
 
-Click **Add noise** to apply 250 mV of interference. Keep noise imbalance at 0% and extra V− length at 0 mm. Both differential conductors contain noise, but subtracting the two signals cancels identical interference. Compare the blue and yellow MATH traces.
+Reset and click **Add noise** to apply 250 mV nominal sine interference. Keep noise imbalance at 0%, correlation at 100%, geometry off and extra V− length at 0 mm. Both differential conductors contain noise, but subtracting the two signals cancels identical interference. Compare the blue and yellow MATH traces.
 
 ### 4. Imperfect noise rejection
 
-With 250 mV of noise applied, increase **Noise imbalance** to 20%. The model predicts 50 mV peak residual differential noise. Increase the imbalance further and observe the loss of cancellation.
+With default sine noise at 250 mV, geometry off and correlation 100%, increase **Noise imbalance** to 20%. The model predicts 50 mV peak residual differential noise (about 35.4 mV RMS over full cycles). Increase the imbalance further and observe the loss of cancellation.
 
 ### 5. Propagation velocity vs. data rate
 
@@ -240,9 +303,16 @@ With equal noise N on both conductors:
 
 $$V_{\mathrm{diff}}=(V_++N)-(V_-+N)=V_+-V_-$$
 
-With fractional noise imbalance k, the peak residual noise in this model is:
+With geometry off, identical noise streams and fractional noise imbalance k, the peak residual noise is:
 
 $$N_{\mathrm{residual}}=kN_{\mathrm{peak}}$$
+
+### Additional v7 experiments
+
+1. Reset; open Noise generator; choose White and enable noise. At 100% correlation, 0% imbalance and geometry off, residual differential RMS should be zero even with substantial SE noise.
+2. Lower correlation toward 0%. Watch residual differential noise, SNR and pair rejection. Randomize the seed while paused, then restore the original seed to reproduce its pattern.
+3. Enable geometry pickup and compare narrow/wide spacing with a nearby centered source (for example, distance 0.5 mm). Observe both measured correlation and gains. Move the source toward one leg to create asymmetric pickup. Note that reduced correlation does not guarantee greater absolute noise if gains decrease too.
+4. Select Random Digital and keep the pair linked; open Eye diagrams. Compare low-noise auto-matched operation with fixed mismatched terminations, reduced correlation, higher amplitude noise and added V− length. Compare each eye against its own voltage scale.
 
 ## Model limitations
 
@@ -251,9 +321,9 @@ This is an educational visualization, not a field solver, SPICE model, or produc
 - Assumes lossless, zero-thickness surface microstrip traces with uniform geometry. End reflections are modeled; internal impedance discontinuities, vias, copper/dielectric losses and frequency-dependent dispersion are not.
 - Uses an approximate even/odd-mode coupled-line model, not extracted RLGC matrices. Modal speed and even impedance are illustrative; crosstalk magnitudes should not be used for design sign-off.
 - Fixed differential source/load are split networks; auto matching is an ideal modal network. No driver saturation, receiver threshold/decision logic or nonlinear effects are modeled.
-- Extra V− length is a post-propagation delay approximation. Noise is added at the receiver and is independent of geometry.
+- Extra V− length is a post-propagation delay approximation. Receiver-injected noise is not propagated or reflected along the line.
 - Electric field lines are illustrative, not numerically solved.
-- Noise is injected at the receiver; geometry does not automatically determine noise pickup. Noise imbalance is controlled independently.
+- Optional geometry-dependent noise pickup uses an illustrative gain/correlation model, not electromagnetic field extraction. Noise bandwidth is approximate; random processes are not calibrated spectral-density sources. Noise is added at RX. Extreme bandwidth settings can exceed display sampling or vertical range; high settings may reduce animation smoothness. Eye diagrams are illustrative, with no recovered clock or BER.
 - Rise time represents the full transition duration and is capped at 95% of the digital transition interval (half a square-wave period or one bit period). The ideal voltage generators do not clip to supply rails. The model shares a single bit sequence among the digital generators.
 - The animation is slowed down for visibility; displayed physical delays remain in nanoseconds or picoseconds.
 - Adjusting controls recomputes the displayed waveform history rather than retaining earlier settings.
@@ -265,12 +335,19 @@ Use a PCB manufacturer's stackup data and an appropriate electromagnetic field s
 
 ```text
 ECE-102-Interactive-PCB-Signal-Transmission-Laboratory/
-├── index_v6.html   # Versioned, self-contained application
+├── index_v7.html   # Versioned, self-contained application
 ├── index.html      # Optional GitHub Pages entry point
-└── README.md       # Project documentation (copy from README_v6.md)
+└── README.md       # Project documentation (copy from README_v7.md)
 ```
 
 ## Version history
+
+### v7 — December 16, 2026
+
+- Added six selectable noise processes and live controls for amplitude, frequency, bandwidth, correlation, imbalance, source distance/position, optional geometry-based pickup and repeatable/randomizable seed.
+- Added finite-window RMS, peak-to-peak, SNR, pair noise rejection and measured pickup correlation.
+- Added switchable two-channel digital eye diagrams while preserving all three scrolling oscilloscopes and the PCB propagation view.
+- Preserved v6 reflection/coupling model, waveform generators, live sliders, original embedded impedance reference diagram, copyright and source link.
 
 ### v6 — December 16, 2026
 
