@@ -1,6 +1,5 @@
 # ECE-102 — Interactive PCB Signal Transmission Laboratory
 
-**Version 6 · December 16, 2026**
 
 An interactive, browser-based educational simulator comparing **single-ended** and **differential** signaling on printed circuit boards (PCBs). Explore how trace geometry, dielectric materials, propagation delay, noise, and differential-pair length mismatch affect high-speed digital signals.
 
@@ -26,6 +25,7 @@ Link to live app: https://realityexpander.github.io/ECE-102-Interactive-PCB-Sign
 - High-contrast dark interface with saturated blue and yellow traces for improved color accessibility.
 - Responsive layout and collapsible **Equations, model & experiments** reference, including the supplied outer-layer and inner-layer impedance diagram. The image is embedded in the HTML so the application remains self-contained.
 - Self-contained HTML, CSS, and JavaScript; no dependencies, server, installation, or internet connection required for simulation.
+- **Version 6 · December 16, 2026**
 - Conversation: https://chatgpt.com/share/6b2343b1-ca38-83ea-9a6e-ee5302adb949
 
 ## Getting started
