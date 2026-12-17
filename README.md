@@ -1,31 +1,32 @@
 # ECE-102 — Interactive PCB Signal Transmission Laboratory
 
+**Version 6 · December 16, 2026**
+
 An interactive, browser-based educational simulator comparing **single-ended** and **differential** signaling on printed circuit boards (PCBs). Explore how trace geometry, dielectric materials, propagation delay, noise, and differential-pair length mismatch affect high-speed digital signals.
-
-<img width="1495" height="1242" alt="image" src="https://github.com/user-attachments/assets/cd2d8118-ce49-4615-9d9b-7c9a56bcf6ec" />
-
-Link to live app: https://realityexpander.github.io/ECE-102-Interactive-PCB-Signal-Transmission-Laboratory/
 
 ## Features
 
 - Compact, oscilloscope-first dashboard designed to fit typical desktop and laptop screens.
 - Three synchronized, continuously scrolling oscilloscope displays.
-- Animated PCB top view showing digital signals propagating from transmitter (TX) to receiver (RX).
+- Individual pop-up input generators for CH 1, V+, and V−: sine, triangle, square, or random digital; configurable frequency, amplitude, phase, and polarity.
+- Live frequency/bit-rate, amplitude and phase sliders with synchronized numeric inputs in a non-modal generator panel.
+- Linked differential input mode (default) or independent V+ and V− generators.
+- Animated PCB top view showing analog and digital signals propagating from transmitter (TX) to receiver (RX).
 - Interactive single-ended and differential microstrip cross-sections showing trace width, spacing, reference-plane distance, and conceptual electric fields.
 - Live characteristic impedance, differential impedance, propagation velocity, delay, noise, and timing measurements.
+- Fixed or automatic matched source and receiver terminations; signed reflection coefficients and even/odd mode delay difference.
+- Lossless repeated voltage-wave reflections, animated backward waves and scope mismatch distortion.
+- Approximate geometry-dependent coupled-line behavior, including crosstalk between independently driven traces.
 - Adjustable common-mode noise, unequal noise pickup, differential-pair skew, and edge rise time.
 - Pause/resume, reset, quick noise toggle, and animation-speed controls.
 - High-contrast dark interface with saturated blue and yellow traces for improved color accessibility.
-- Responsive layout and collapsible model explanation and experiments.
+- Responsive layout and collapsible **Equations, model & experiments** reference, including the supplied outer-layer and inner-layer impedance diagram. The image is embedded in the HTML so the application remains self-contained.
 - Self-contained HTML, CSS, and JavaScript; no dependencies, server, installation, or internet connection required for simulation.
-- **Version 2 · December 16, 2026**
-- Link to chat: https://chatgpt.com/share/6b23286e-da50-83e9-8723-4cc37b7f2dbf
-
 
 ## Getting started
 
 1. Download or clone this repository.
-2. Open `index_v2.html` (or `index.html` if renamed for deployment) in a modern web browser.
+2. Open `index_v6.html` (or `index.html` if renamed for deployment) in a modern web browser.
 3. Adjust the sliders and observe the cross-sections, measurements, and oscilloscope waveforms in real time.
 
 ```bash
@@ -35,7 +36,7 @@ cd ECE-102-Interactive-PCB-Signal-Transmission-Laboratory
 
 ### GitHub Pages deployment
 
-Rename or copy `index_v2.html` to `index.html` in the repository root. In GitHub, open **Settings → Pages**, select **Deploy from a branch**, and choose `main` and `/ (root)`.
+Rename or copy `index_v6.html` to `index.html` in the repository root. In GitHub, open **Settings → Pages**, select **Deploy from a branch**, and choose `main` and `/ (root)`.
 
 The expected project URL after GitHub Pages is enabled is:
 
@@ -58,11 +59,28 @@ Characteristic impedance describes the voltage-to-current ratio of a traveling w
 
 | Display | Blue trace | Yellow trace | Gray reference |
 | --- | --- | --- | --- |
-| CH 1 — Single-ended | Received signal | — | Transmitted signal |
+| CH 1 — Single-ended | Received signal | — | Actual transmitter-end voltage |
 | CH 2 + 3 — Differential pair | V+ | V− | — |
-| MATH — Recovered signals | Single-ended signal − 0.5 V | V+ − V− | Ideal delayed signal |
+| MATH — Recovered signals | Single-ended signal − 0.5 V | V+ − V− | Ideal differential signal without mismatch, noise or skew |
 
-All three scopes share the same timebase. New samples appear on the right and move left. The MATH display normalizes both recovered signals to the same nominal amplitude to make noise and timing effects easier to compare.
+All three scopes share the same timebase. New samples appear on the right and move left. The default input amplitudes give the same nominal 1 Vpp recovered swing with matched terminations; fixed mismatched terminations can change the actual swing. Generator amplitudes are nominal matched-load voltages; the equivalent open-circuit source swing is twice the setting. when you change generator amplitudes, the MATH display shows their actual values. The timebase adapts to the slowest generator and voltage axes expand when necessary.
+
+## Input generators
+
+Click **CH 1**, **V+**, or **V−** above the scopes to open its generator settings. Changes are applied live, even when paused. Drag a slider to adjust frequency/bit rate, amplitude or phase continuously; the adjacent numeric field stays synchronized and can also be used for precise entry. Frequency and phase use steps of 1 MHz (or Mb/s) and 1°, respectively; amplitude uses 0.05 Vpp steps. The non-modal panel opens over the left sidebar on desktop, leaving all three scopes visible and the animation running if not paused. On narrow screens it opens inline above the scopes. Use Done, the close button, or Escape while focused inside the panel to close it. V− controls (including sliders) are disabled in linked mode; unlink to edit independently.
+
+| Setting | Range / choices | Default |
+| --- | --- | --- |
+| Waveform | Sine, Triangle, Square, Random Digital | Random Digital |
+| Frequency | 50–2,000 MHz for periodic waves | 500 MHz when periodic |
+| Bit rate | 50–2,000 Mb/s for Random Digital | 500 Mb/s |
+| Amplitude | 0–5 Vpp | CH 1: 1 Vpp; V+ and V−: 0.5 Vpp each |
+| Phase | −360° to +360° | 0° |
+| Invert polarity | On / off | V− only in default linked mode |
+
+All inputs are centered at 0.5 V. Source and load resistances are referenced to this DC bias in the AC model. Phase advances the waveform in time; for Random Digital, 360° is one bit interval. Random Digital uses a deterministic pseudorandom bit sequence shared by the inputs; it is not an independently randomized noise source. Inversion is a separate control, particularly useful for random bits.
+
+**Pair linked** makes V− follow an exact inverted copy of V+. Click it to switch to independent mode; V− starts from the current linked settings and then can be edited independently. The MATH display always computes V+ − V−. Reset restores the original linked random digital configuration. Digital rise time applies to square and random digital only.
 
 ## Interactive controls
 
@@ -73,12 +91,24 @@ All three scopes share the same timebase. New samples appear on the right and mo
 | Pair gap S | 0.08–1.20 mm | 0.35 mm | Edge-to-edge spacing controls differential coupling. |
 | Dielectric constant εr | 2.0–8.0 | 4.2 | Affects impedance and propagation velocity. |
 | Trace length | 10–500 mm | 150 mm | Determines one-way propagation delay. |
-| Data rate | 50–2,000 Mb/s | 500 Mb/s | Determines bit duration, not propagation velocity. |
 | Rise time | 50–1,500 ps | 200 ps | Controls transition duration, subject to model limits. |
 | Common noise | 0–500 mV | 0 mV | Adds sinusoidal noise to the received signals. |
 | Noise imbalance | 0–100% | 0% | Reduces noise pickup on V− relative to V+. |
 | Extra V− length | 0–100 mm | 0 mm | Introduces differential-pair timing skew. |
 | Animation speed | 0.2–4.0× | 1.0× | Changes visual playback speed, not physical signal velocity. |
+
+## Source and receiver terminations (v6)
+
+Click **Terminations** above the scopes to adjust the live sliders in a non-modal panel. **Fixed Ω** is the default. Click it to switch to **Auto matched**, which matches the source and receiver to each mode and disables the four fixed-resistance sliders. Switching back restores the fixed settings. Reset restores fixed mode.
+
+| Setting | Range | Default |
+| --- | --- | --- |
+| Single-ended source | 10–200 Ω | 50 Ω |
+| Single-ended receiver | 10–300 Ω | 50 Ω |
+| Differential source (total) | 20–400 Ω | 100 Ω |
+| Differential receiver (total) | 20–600 Ω | 100 Ω |
+
+The fixed differential network is a **split termination**: two equal resistors to the 0.5 V bias reference, with the displayed total being their sum. For the even/common mode each leg sees half that total. Auto matched uses separate ideal even- and odd-mode matching networks, not a single physical resistor. The termination panel displays source and load reflection coefficients for all three modes, and the compact strip shows signed SE/differential load coefficients and even-minus-odd delay. White marks in the PCB animation travel backward and represent the magnitude and sign (above/below the trace) of the reflected voltage; colored sections represent forward voltage.
 
 ## Suggested experiments
 
@@ -100,15 +130,27 @@ With 250 mV of noise applied, increase **Noise imbalance** to 20%. The model pre
 
 ### 5. Propagation velocity vs. data rate
 
-Increase the trace length to 500 mm. Change the dielectric constant and observe propagation velocity and delay. Then change the data rate: the bit duration changes, but the physical propagation velocity does not.
+Increase the trace length to 500 mm. Change the dielectric constant and observe propagation velocity and delay. Then change CH 1 frequency or bit rate in its generator: the signal period or bit duration changes, but the physical propagation velocity does not.
 
 ### 6. Differential-pair length matching
 
-Remove noise, increase the data rate, and increase **Extra V− length**. Watch the differential transitions distort as the two signal components arrive at different times. This illustrates why electrical length matching matters in high-speed PCB routing.
+Remove noise, increase V+ frequency or bit rate with the pair linked, and increase **Extra V− length**. Watch the differential transitions distort as the two signal components arrive at different times. This illustrates why electrical length matching matters in high-speed PCB routing.
+
+### 7. Pair spacing and reflections
+
+Keep the default 100 Ω pair source and receiver. Reduce the gap from 0.35 mm to 0.08 mm at the default geometry: differential impedance falls from about 94.0 Ω to 70.2 Ω, and the signed receiver reflection coefficient rises from about +3.1% to +17.5%. Compare the MATH waveform with its gray ideal reference. Toggle Auto matched to eliminate the mismatch.
+
+### 8. Overshoot, undershoot and repeated echoes
+
+Use V+ Square, 500 MHz, linked pair, rise time 50 ps, and trace length 300 mm. In Fixed Ω mode, vary pair receiver resistance and observe positive or negative reflections; vary source resistance to observe successive echoes. Choose a longer bit interval or square-wave period if transitions overlap. The precise waveform depends on both reflection coefficients and the round-trip delay.
+
+### 9. Crosstalk on a quiet trace
+
+Unlink the pair, set V− amplitude to 0 Vpp, set V+ to Square, and use a small gap. Observe the yellow V− receiver waveform even though its generator is quiet. Increase spacing to weaken coupling. Auto matching removes reflection-related contributions, but unequal modal velocities can still create crosstalk. This is an illustrative coupled-line demonstration, not a quantitative field-solver prediction.
 
 ## Mathematical model
 
-The simulator uses approximate, quasi-static microstrip equations and a repeating digital bit sequence.
+The simulator uses approximate, quasi-static microstrip equations and ideal waveform generators and a deterministic pseudorandom digital sequence.
 
 ### Characteristic impedance
 
@@ -118,11 +160,60 @@ $$Z_0=\sqrt{\frac{L'}{C'}}$$
 
 The application estimates the isolated microstrip impedance using trace width, plane distance, and effective dielectric constant.
 
+### Outer-layer and inner-layer impedance reference (v4)
+
+Open **Equations, model & experiments** at the bottom of the application to see the supplied course diagram, including the copper cross-section, upper and lower trace widths, copper thickness, dielectric, and reference plane. The original image is embedded directly in the HTML and works offline.
+
+The diagram gives these approximate formulas:
+
+**Outer layer (microstrip):**
+
+$$Z\approx\frac{87}{\sqrt{\varepsilon_r+1.41}}\ln\left(\frac{5.98H}{0.8W+T}\right)$$
+
+**Inner layer (symmetric stripline):**
+
+$$Z\approx\frac{60}{\sqrt{\varepsilon_r}}\ln\left(\frac{1.9B}{0.8W+T}\right)$$
+
+| Symbol | Meaning |
+| --- | --- |
+| εr | Relative dielectric permittivity (material constant) |
+| W | Trace width |
+| T (t in the cross-section) | Copper trace thickness |
+| H (h in the cross-section) | Dielectric height between the surface trace and reference plane |
+| B | Plane-to-plane spacing for the symmetric stripline expression |
+| w1, w2 | Bottom and top widths of the trapezoidal copper cross-section |
+
+Use consistent length units for all dimensions. The natural logarithm is denoted by ln.
+
+**Reference only:** These formulas are included for comparison with the course material. The current simulator retains the original zero-thickness surface microstrip calculation; it does not implement a copper-thickness slider, trapezoidal trace model, or inner-layer impedance calculation. The equations above are approximations, not fabrication-ready field-solver results.
+
 ### Differential impedance
 
 $$Z_{\mathrm{diff}}\approx 2Z_0\left(1-0.48e^{-0.96S/H}\right)$$
 
 Here, S is the edge-to-edge gap between the differential traces and H is the distance to the reference plane.
+
+### Coupled-line approximation and reflections (v6)
+
+For k = 0.48 exp(−0.96 S/H), the modal impedances are approximated by Zodd = Zdiff/2 = Z₀(1−k) and Zeven = Z₀(1+k). The odd-mode value follows the differential impedance formula; the even-mode expression is an illustrative symmetric approximation.
+
+For an illustrative modal speed difference, δ = 0.35k min(εeff−1, εr−εeff), εeven = εeff+δ and εodd = εeff−δ. Modal velocity is c/√εmode. This heuristic is not an independently validated material or geometry fit.
+
+The AC input deviations around 0.5 V are decomposed as:
+
+$$u_e=(u_++u_-)/2,\qquad u_o=(u_+-u_-)/2$$
+
+Each mode propagates separately; received leg deviations are reconstructed by summing or subtracting the modal voltages. This produces crosstalk when their propagation or reflection responses differ. Extra V− length is approximated as an additional leg delay, rather than a separate asymmetric coupled-line solution.
+
+For line impedance Z, source resistance Rs and receiver resistance RL:
+
+$$\Gamma_S=\frac{R_S-Z}{R_S+Z},\qquad\Gamma_L=\frac{R_L-Z}{R_L+Z}$$
+
+For nominal matched generator voltage u(t) and one-way delay d, the receiver AC voltage is:
+
+$$v_{RX}(t)=(1+\Gamma_L)\frac{2Z}{R_S+Z}\sum_{n=0}^{\infty}(\Gamma_S\Gamma_L)^n u(t-(2n+1)d)$$
+
+The implementation evaluates a bounded series (up to 64 terms, or until the next launch-weight magnitude is below 10⁻⁵), with forward and backward waves computed at positions along the line. Positive Γ reflects voltage with unchanged polarity; negative Γ inverts it. The source-end scope shows the incident plus returning voltage. These are lossless steady-history waveforms, not a startup transient simulation.
 
 ### Propagation velocity and delay
 
@@ -136,7 +227,7 @@ $$t_d=\frac{\ell}{v_p},\qquad \Delta t=\frac{\Delta\ell}{v_p}$$
 - Δℓ: extra length of V−
 - Δt: pair timing skew
 
-The unit interval (UI) is one bit period. The delay/UI readout expresses how many bit periods fit into the one-way propagation delay.
+The unit interval (UI) is one bit period. The delay readout expresses the one-way propagation delay in CH 1 bit intervals for Random Digital or cycles for periodic waveforms.
 
 ### Differential noise cancellation
 
@@ -152,12 +243,13 @@ $$N_{\mathrm{residual}}=kN_{\mathrm{peak}}$$
 
 This is an educational visualization, not a field solver, SPICE model, or production PCB impedance calculator.
 
-- Assumes lossless, zero-thickness surface microstrip traces and ideal matched terminations.
-- Does not simulate reflections, copper or dielectric losses, dispersion, vias, or impedance discontinuities.
-- Uses the same approximate propagation velocity for single-ended and differential signals.
+- Assumes lossless, zero-thickness surface microstrip traces with uniform geometry. End reflections are modeled; internal impedance discontinuities, vias, copper/dielectric losses and frequency-dependent dispersion are not.
+- Uses an approximate even/odd-mode coupled-line model, not extracted RLGC matrices. Modal speed and even impedance are illustrative; crosstalk magnitudes should not be used for design sign-off.
+- Fixed differential source/load are split networks; auto matching is an ideal modal network. No driver saturation, receiver threshold/decision logic or nonlinear effects are modeled.
+- Extra V− length is a post-propagation delay approximation. Noise is added at the receiver and is independent of geometry.
 - Electric field lines are illustrative, not numerically solved.
 - Noise is injected at the receiver; geometry does not automatically determine noise pickup. Noise imbalance is controlled independently.
-- Rise time represents the full transition duration and is capped at 95% of one bit period.
+- Rise time represents the full transition duration and is capped at 95% of the digital transition interval (half a square-wave period or one bit period). The ideal voltage generators do not clip to supply rails. The model shares a single bit sequence among the digital generators.
 - The animation is slowed down for visibility; displayed physical delays remain in nanoseconds or picoseconds.
 - Adjusting controls recomputes the displayed waveform history rather than retaining earlier settings.
 - Residual differential noise excludes additional distortion caused by timing skew.
@@ -168,12 +260,38 @@ Use a PCB manufacturer's stackup data and an appropriate electromagnetic field s
 
 ```text
 ECE-102-Interactive-PCB-Signal-Transmission-Laboratory/
-├── index_v2.html   # Versioned, self-contained application
+├── index_v6.html   # Versioned, self-contained application
 ├── index.html      # Optional GitHub Pages entry point
-└── README.md       # Project documentation
+└── README.md       # Project documentation (copy from README_v6.md)
 ```
 
 ## Version history
+
+### v6 — December 16, 2026
+
+- Added fixed and automatic matching, live source/load resistance controls, signed reflection readouts and modal delay difference.
+- Added repeated source/load reflections, forward/backward PCB animation, mismatch-dependent TX/RX and MATH waveforms.
+- Added approximate even/odd-mode coupling, modal velocities and crosstalk; enhanced cross-section coupling visualization.
+- Preserved all four waveforms, live generator sliders, original embedded reference image, copyright and compact dashboard.
+
+### v5 — December 16, 2026
+
+- Added live sliders for frequency/bit rate, amplitude and phase to all three input generators, with synchronized numeric entry.
+- Changed generator settings from a blocking modal to a non-modal panel, keeping oscilloscope displays active and unobstructed on desktop.
+- Preserved linked-pair behavior, original model, and the embedded v4 reference diagram.
+
+### v4 — December 16, 2026
+
+- Embedded the supplied outer-layer and inner-layer impedance reference diagram in the collapsible equations/model panel.
+- Expanded the reference panel when open for easier reading, without changing the closed dashboard.
+- Documented the reference equations and clarified that the live microstrip calculations and all v3 controls remain unchanged.
+
+### v3 — December 16, 2026
+
+- Added individual input generator pop-ups for all three channels.
+- Added sine, triangle, square, and random digital waveforms with adjustable frequency / bit rate, Vpp, phase and inversion.
+- Added linked or independent differential pair modes, automatic timebase and expanding voltage scales.
+- Retained compact above-the-fold layout and all PCB geometry and noise controls.
 
 ### v2 — December 16, 2026
 
