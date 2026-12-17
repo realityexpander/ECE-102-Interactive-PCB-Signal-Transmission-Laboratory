@@ -4,7 +4,7 @@ An interactive, browser-based educational simulator comparing **single-ended** a
 
 <img width="1495" height="1242" alt="image" src="https://github.com/user-attachments/assets/cd2d8118-ce49-4615-9d9b-7c9a56bcf6ec" />
 
-Link to live app: 
+Link to live app: https://realityexpander.github.io/ECE-102-Interactive-PCB-Signal-Transmission-Laboratory/
 
 ## Features
 
