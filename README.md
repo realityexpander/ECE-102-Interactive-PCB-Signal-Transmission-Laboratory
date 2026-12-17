@@ -4,6 +4,10 @@
 
 An interactive, browser-based educational simulator comparing **single-ended** and **differential** signaling on printed circuit boards (PCBs). Explore how trace geometry, dielectric materials, propagation delay, noise, and differential-pair length mismatch affect high-speed digital signals.
 
+<img width="890" alt="image" src="https://github.com/user-attachments/assets/a1fbf5d4-0169-4f5b-8be0-a20a6ffb8d24" />
+
+Link to live app: https://realityexpander.github.io/ECE-102-Interactive-PCB-Signal-Transmission-Laboratory/
+
 ## Features
 
 - Compact, oscilloscope-first dashboard designed to fit typical desktop and laptop screens.
@@ -22,6 +26,7 @@ An interactive, browser-based educational simulator comparing **single-ended** a
 - High-contrast dark interface with saturated blue and yellow traces for improved color accessibility.
 - Responsive layout and collapsible **Equations, model & experiments** reference, including the supplied outer-layer and inner-layer impedance diagram. The image is embedded in the HTML so the application remains self-contained.
 - Self-contained HTML, CSS, and JavaScript; no dependencies, server, installation, or internet connection required for simulation.
+- Conversation: https://chatgpt.com/share/6b2343b1-ca38-83ea-9a6e-ee5302adb949
 
 ## Getting started
 
